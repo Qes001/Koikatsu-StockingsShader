@@ -34,6 +34,7 @@ Shader "StockingsPBR"
         _Alpha ("Opacity", Range(0, 1)) = 0.9
         _BackdropStrength ("Skin Influence", Range(0, 1)) = 0.35
         _BackdropTint ("Skin Tone Replace", Color) = (0.5, 0.5, 0.55, 1)
+        _BackdropBrightness ("Skin Backdrop Brightness", Range(0, 2)) = 1
         _TexAlpha ("Use Texture Alpha", Range(0, 1)) = 1
         _ColorAlpha ("Use Color Alpha", Range(0, 1)) = 1
         _Solidness ("Solidness", Range(0, 1)) = 0.35
@@ -51,6 +52,7 @@ Shader "StockingsPBR"
         _SharpSmoothness ("Smoothness (sharp)", Range(0, 1)) = 0.5
         _SharpRatio ("Sharp Highlight Ratio", Range(0, 1)) = 0
         _SpecIntensity ("Direct Specular Total", Range(0, 3)) = 1
+        _DiffuseIntensity ("Diffuse Light Total", Range(0, 2)) = 1
         _Metallic ("Metallic", Range(0, 1)) = 0
         _SpecTint ("Specular Tint", Color) = (0.45, 0.45, 0.5, 1)
         _Reflectivity ("Reflection Base (F0)", Range(0, 0.2)) = 0.035
@@ -152,11 +154,13 @@ Shader "StockingsPBR"
         half _Solidness;
         half _BackdropStrength;
         half4 _BackdropTint;
+        half _BackdropBrightness;
         sampler2D _Backdrop;
         half _Smoothness;
         half _SharpSmoothness;
         half _SharpRatio;
         half _SpecIntensity;
+        half _DiffuseIntensity;
         half _Metallic;
         half _Reflectivity;
         half _EnvReflection;
@@ -301,9 +305,14 @@ Shader "StockingsPBR"
             float2 suv = i.screenPos.xy / i.screenPos.w;
             half3 bg = tex2D(_Backdrop, suv).rgb;
             half lum = dot(bg, half3(0.299, 0.587, 0.114));
-            half3 toned = lum * _BackdropTint.rgb * 2.0;
+
+            // tint 以 0.5 为中性: 先把色相归一化再加亮度, 避免 tint 调成白色时把皮肤乘成纯白
+            half3 tintHue = max(_BackdropTint.rgb, half3(0.0, 0.0, 0.0)) * 2.0;
+            half tintLum = max(dot(tintHue, half3(0.299, 0.587, 0.114)), 0.001);
+            half3 toned = lum * (tintHue / tintLum) * max(_BackdropBrightness, 0.0);
+
             half strength = _BackdropStrength * saturate(alpha * 3.0);
-            half3 bgFinal = lerp(bg, toned, strength);
+            half3 bgFinal = saturate(lerp(bg, toned, strength));
             return half4(lerp(bgFinal, col, alpha), 1.0);
         }
 
@@ -405,7 +414,7 @@ Shader "StockingsPBR"
 
             spec += _SpecTint.rgb * aniso * NdotL;
 
-            half3 direct = (diffuse * NdotL + spec) * lightColor * atten;
+            half3 direct = (diffuse * NdotL * _DiffuseIntensity + spec) * lightColor * atten;
 
             // ---- 尼龙 sheen: 掠射角的纤维亮边 ----
             half sheen = pow(saturate(1.0 - NdotV), _SheenPower) * _SheenStrength

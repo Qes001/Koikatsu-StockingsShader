@@ -41,6 +41,8 @@ KKSP_KKS/   Koikatsu Sunshine 版（Unity 2019.4.9f1 打包）
 
 ## 版本
 
+`1.9.0` — `BackdropTint` 改为归一化（白色 tint 不再把透出的皮肤乘成纯白），新增 `BackdropBrightness`（透出皮肤亮度）与 `DiffuseIntensity`（漫反射总量，压 KK 主光过曝）。
+
 `1.8.0` — 新增 `Brightness`（暗环境提亮，与光照无关的补光）与 `ShadowStrength`（阴影强度，0 = 忽略阴影）；修正 `Solidness` 内置默认值 0.9 → 0.35，解决无贴图材质显示成不透明白的问题。
 
 `1.7.0` — 补齐常见丝袜 shader 面板缺的参数：`SharpSmoothness` / `SharpRatio`（双套高光）、`SpecIntensity`、`Reflectivity`（F0）、`EnvReflection`（SH 环境反射，掠射菲涅尔增强）、`AnisoRotate`（纤维旋转角度）、`EdgePower`（暗边过渡曲线）、`TexBrightness`（贴图颜色亮度）。

@@ -2,7 +2,7 @@
 <manifest schema-ver="1">
 	<guid>com.dowond.kkisp.stockingspbr</guid>
 	<name>Stockings PBR Shader</name>
-	<version>1.8.0</version>
+	<version>1.9.0</version>
 	<author>Dowond</author>
 	<description>PBR semi-transparent stockings shader: StockingsPBR (fully lit) + StockingsFlat (light-independent)</description>
 	<website></website>
@@ -29,6 +29,7 @@
 			<Property Name="Solidness" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
 			<Property Name="BackdropStrength" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
 			<Property Name="BackdropTint" Type="Color" DefaultValue="0.5,0.5,0.55,1" Category="2 透明度" />
+			<Property Name="BackdropBrightness" Type="Float" Range="0,2" DefaultValue="1" Category="2 透明度" />
 			<Property Name="ThicknessBase" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
 			<Property Name="ThicknessGain" Type="Float" Range="0,4" DefaultValue="0.8" Category="2 透明度" />
 			<Property Name="Density" Type="Float" Range="0,10" DefaultValue="2.6" Category="2 透明度" />
@@ -57,6 +58,7 @@
 			<Property Name="SharpSmoothness" Type="Float" Range="0,1" DefaultValue="0.5" Category="3 着色" />
 			<Property Name="SharpRatio" Type="Float" Range="0,1" DefaultValue="0" Category="3 着色" />
 			<Property Name="SpecIntensity" Type="Float" Range="0,3" DefaultValue="1" Category="3 着色" />
+			<Property Name="DiffuseIntensity" Type="Float" Range="0,2" DefaultValue="1" Category="3 着色" />
 			<Property Name="Reflectivity" Type="Float" Range="0,0.2" DefaultValue="0.035" Category="3 着色" />
 			<Property Name="EnvReflection" Type="Float" Range="0,2" DefaultValue="0" Category="3 着色" />
 
@@ -104,6 +106,7 @@
 			<Property Name="Solidness" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
 			<Property Name="BackdropStrength" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
 			<Property Name="BackdropTint" Type="Color" DefaultValue="0.5,0.5,0.55,1" Category="2 透明度" />
+			<Property Name="BackdropBrightness" Type="Float" Range="0,2" DefaultValue="1" Category="2 透明度" />
 			<Property Name="ThicknessBase" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
 			<Property Name="ThicknessGain" Type="Float" Range="0,4" DefaultValue="0.8" Category="2 透明度" />
 			<Property Name="Density" Type="Float" Range="0,10" DefaultValue="2.6" Category="2 透明度" />

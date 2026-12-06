@@ -30,6 +30,7 @@ Shader "StockingsFlat"
         _Alpha ("Opacity", Range(0, 1)) = 0.9
         _BackdropStrength ("Skin Influence", Range(0, 1)) = 0.35
         _BackdropTint ("Skin Tone Replace", Color) = (0.5, 0.5, 0.55, 1)
+        _BackdropBrightness ("Skin Backdrop Brightness", Range(0, 2)) = 1
         _TexAlpha ("Use Texture Alpha", Range(0, 1)) = 1
         _ColorAlpha ("Use Color Alpha", Range(0, 1)) = 1
         _Solidness ("Solidness", Range(0, 1)) = 0.35
@@ -127,6 +128,7 @@ Shader "StockingsFlat"
         half _Solidness;
         half _BackdropStrength;
         half4 _BackdropTint;
+        half _BackdropBrightness;
         sampler2D _Backdrop;
         half _ThicknessBase;
         half _ThicknessGain;
@@ -252,9 +254,14 @@ Shader "StockingsFlat"
             float2 suv = i.screenPos.xy / i.screenPos.w;
             half3 bg = tex2D(_Backdrop, suv).rgb;
             half lum = dot(bg, half3(0.299, 0.587, 0.114));
-            half3 toned = lum * _BackdropTint.rgb * 2.0;
+
+            // tint 以 0.5 为中性: 先把色相归一化再加亮度, 避免 tint 调成白色时把皮肤乘成纯白
+            half3 tintHue = max(_BackdropTint.rgb, half3(0.0, 0.0, 0.0)) * 2.0;
+            half tintLum = max(dot(tintHue, half3(0.299, 0.587, 0.114)), 0.001);
+            half3 toned = lum * (tintHue / tintLum) * max(_BackdropBrightness, 0.0);
+
             half strength = _BackdropStrength * saturate(alpha * 3.0);
-            half3 bgFinal = lerp(bg, toned, strength);
+            half3 bgFinal = saturate(lerp(bg, toned, strength));
             return half4(lerp(bgFinal, col, alpha), 1.0);
         }
 
