@@ -14,6 +14,7 @@ Shader "StockingsFlat"
     {
         _MainTex ("Albedo (RGB) Alpha (A)", 2D) = "gray" {}
         _Color ("Tint", Color) = (1, 1, 1, 1)
+        _TexBrightness ("Texture Brightness", Range(0, 3)) = 1
         _BumpMap ("Normal Map", 2D) = "bump" {}
         _BumpScale ("Normal Scale", Float) = 1
 
@@ -40,13 +41,17 @@ Shader "StockingsFlat"
         _OpacityBias ("Extra Opacity", Range(0, 1)) = 0.05
         _MaxOpacity ("Max Opacity", Range(0, 1)) = 0.95
         _EdgeDarken ("Edge Darkening", Range(0, 1)) = 0.4
+        _EdgePower ("Edge Falloff Curve", Range(0.3, 6)) = 1
 
         _LightInfluence ("Light Influence", Range(0, 1)) = 0.35
         _AmbientColor ("Ambient / Base Brightness", Color) = (0.55, 0.55, 0.58, 1)
         _SpecTint ("Specular Tint", Color) = (0.45, 0.45, 0.5, 1)
+        _SpecIntensity ("Direct Specular Total", Range(0, 3)) = 1
+        _EnvReflection ("Environment Reflection", Range(0, 2)) = 0
         _Anisotropy ("Anisotropy", Range(0, 2)) = 0.4
         _AnisoPower ("Aniso Power", Range(1, 200)) = 40
         _AnisoDir ("Aniso Direction (0=U 1=V)", Range(0, 1)) = 0.2
+        _AnisoRotate ("Fiber Rotate (deg)", Range(0, 360)) = 0
         _SheenColor ("Sheen Color", Color) = (0.5, 0.51, 0.58, 1)
         _SheenPower ("Sheen Power", Range(1, 8)) = 3.5
         _SheenStrength ("Sheen Strength", Range(0, 2)) = 0.2
@@ -129,10 +134,15 @@ Shader "StockingsFlat"
         half _OpacityBias;
         half _MaxOpacity;
         half _EdgeDarken;
+        half _EdgePower;
+        half _TexBrightness;
         half _LightInfluence;
         half _Anisotropy;
         half _AnisoPower;
         half _AnisoDir;
+        half _AnisoRotate;
+        half _SpecIntensity;
+        half _EnvReflection;
         half _StreakEnable;
         half _StreakStrength;
         half _StreakCut;
@@ -255,6 +265,7 @@ Shader "StockingsFlat"
         {
             half4 albedoTex = tex2D(_MainTex, i.uv.xy);
             half4 c = albedoTex * _Color;
+            c.rgb *= _TexBrightness;
 
             // 各贴图用原始 UV 加自己的 ST
             float2 uvRaw = i.uv.zw;
@@ -281,7 +292,8 @@ Shader "StockingsFlat"
 
             // ---- 厚度 / 吸收 (与 PBR 版一致) ----
             half cosv = max(NdotV, _GrazingClamp);
-            half grazing = saturate((1.0 - cosv) * _ThicknessGain);
+            // Edge Falloff Curve = 1 时与旧版一致, 越大暗边越集中在轮廓
+            half grazing = saturate(pow(1.0 - cosv, _EdgePower) * _ThicknessGain);
             half thickness = _ThicknessBase + grazing;
 
             half transmittance = exp(-_Density * thickness);
@@ -313,8 +325,11 @@ Shader "StockingsFlat"
 
             half3 T = normalize(lerp(i.wT, i.wB, _AnisoDir));
             T = normalize(T - N * dot(N, T)); // 相对扰动后的法线做正交化
+            // 纤维旋转: 绕法线转动切线, 0 度时与旧版一致
+            half anisoRad = _AnisoRotate * 0.0174532925;
+            T = normalize(T * cos(anisoRad) + cross(N, T) * sin(anisoRad));
             half nMask = lerp(1.0, tex2D(_AnisoMask, uvNMask).r, _AnisoMaskStrength);
-            half aniso = AnisoSpec(T, V, L, _AnisoPower) * _Anisotropy * nMask;
+            half aniso = AnisoSpec(T, V, L, _AnisoPower) * _Anisotropy * nMask * _SpecIntensity;
 
             // 高光同样被纹路调制: 只有在高光带里才看得见横向织纹
             aniso *= 1.0 + weave * _StreakCut;
@@ -332,7 +347,17 @@ Shader "StockingsFlat"
             half mcMask = tex2D(_MatCapMask, uvMCMask).r;
             half3 matCap = tex2D(_MatCap, uvMatCap).rgb * mcMask * _MatCapStrength;
 
-            half3 col = ambient + direct + anisoCol + sheenCol + matCap;
+            // ---- 环境反射: 用光照探针的 SH 近似镜面方向的环境色 ----
+            half3 envCol = half3(0.0, 0.0, 0.0);
+            if (_EnvReflection > 0.001)
+            {
+                half3 Rf = reflect(-V, N);
+                half3 shR = max(ShadeSH9(half4(Rf, 1.0)), half3(0, 0, 0));
+                half fres = pow(1.0 - NdotV, 5.0);
+                envCol = shR * _EnvReflection * lerp(_SpecTint.rgb * 0.6, half3(1.0, 1.0, 1.0), fres);
+            }
+
+            half3 col = ambient + direct + anisoCol + sheenCol + matCap + envCol;
 
             if (_Dither > 0.5)
             {

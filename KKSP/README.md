@@ -9,7 +9,7 @@ Koikatsu 用的半透明衣物着色器，两个版本共用同一套光学模�
 
 - 引擎：Unity 5.6 内置前向管线（Koikatsu）
 - 平台：d3d11
-- 版本：1.6.0
+- 版本：1.7.0
 
 ## 原理
 
@@ -91,6 +91,7 @@ KKSP/
 |---|---|---|
 | `MainTex` | white | RGB 本体颜色/图案，A 作为镂空透明度 |
 | `Color` | 1,1,1,1 | 整体色调乘数。贴图已带颜色时保持白色 |
+| `TexBrightness` | 1 | **贴图颜色亮度**，只乘 `MainTex` 的 RGB（不动 alpha）。贴图偏暗又不想动 `Color` 的 A 通道时用它 |
 | `BumpMap` | bump | 编织法线贴图，质感的一半来自这里 |
 | `BumpScale` | 1 | 法线强度，建议 0.5 ~ 1.5 |
 | `NormalMap` | bump | 细节法线，叠加在 `BumpMap` 之上（whiteout blend），面板显示“法线贴图” |
@@ -123,20 +124,27 @@ KKSP/
 | `OpacityBias` | 0.05 | 全局不透明度偏移 |
 | `MaxOpacity` | 0.95 | 不透明度上限，1.0 时轮廓会变纯黑，0.8 ~ 0.9 更自然 |
 | `EdgeDarken` | 0.4 | 边缘二次吸收的压暗程度 |
+| `EdgePower` | 1 | **暗边过渡曲线**：`grazing = pow(1 - N·V, EdgePower) * ThicknessGain`。1 = 与旧版一致的线性过渡；2 ~ 3 = 暗边收在轮廓、正面更亮（更像厚丝袜）；< 1 = 暗边铺得很开 |
 
 ### 着色
 
 | 参数 | 默认 | PBR | Flat | 说明 |
 |---|---|---|---|---|
-| `Smoothness` | 0.62 | ✓ | | 高光大小 |
+| `Smoothness` | 0.62 | ✓ | | 宽高光（亮带）的平滑度，越大高光越紧 |
+| `SharpSmoothness` | 0.5 | ✓ | | **细高光平滑度**：第二层更窄的 GGX，`SharpRatio` > 0 时才有意义 |
+| `SharpRatio` | 0 | ✓ | | **细高光占比**：0 = 只有宽亮带，1 = 全是细高光，中间值两层混合。丝袜 0.2 ~ 0.4 会在亮带里再出现一条锐利的高光芯 |
+| `SpecIntensity` | 1 | ✓ | ✓ | **直射高光总强度**，一次乘在所有镜面项上；提亮高光别去改 `SpecTint` |
+| `Reflectivity` | 0.035 | ✓ | | **原生反射基准**（F0）。0.035 ≈ 尼龙/丝绸，0.06 ~ 0.1 = 更亮的化纤 |
+| `EnvReflection` | 0 | ✓ | ✓ | **环境反射**：用光照探针 SH 沿镜面反射方向取环境色，掠射角按菲涅尔增强。KK 场景里通常 0.1 ~ 0.3，能补一点“布面反光” |
 | `Metallic` | 0 | ✓ | | 保持 0 |
 | `LightInfluence` | 0.35 | | ✓ | 方向光影响权重，0 = 完全不受光 |
 | `AmbientColor` | PBR 0.06 / Flat 0.55 | ✓ | ✓ | PBR 里是环境补光；Flat 里是基础亮度，决定暗处可见度 |
 | `AmbientBoost` | 1 | ✓ | | SH 增益 |
 | `SpecTint` | 0.45,0.45,0.5 | ✓ | ✓ | 高光染色 |
-| `Anisotropy` | 0.5 | ✓ | ✓ | **各向异性强度**，纤维方向的横向光泽，0 关闭，1 ~ 1.5 效果明显 |
+| `Anisotropy` | 0.4 | ✓ | ✓ | **各向异性强度**，纤维方向的横向光泽，0 关闭，1 ~ 1.5 效果明显 |
 | `AnisoPower` | 40 | ✓ | ✓ | 各向异性锐度，越大高光越窄；丝袜 20 ~ 80，蕾丝 10 ~ 30 |
 | `AnisoDir` | 0.2 | ✓ | ✓ | 各向异性方向：0 = 沿 U（横），1 = 沿 V（竖），中间值斜向 |
+| `AnisoRotate` | 0 | ✓ | ✓ | **纤维旋转角度**（度，0 ~ 360）：在上面的方向基础上绕法线再转一圈。0 与旧版一致；模型 UV 走向不规则时用它把纤维对齐到大腿方向 |
 | `SheenColor` | 0.5,0.51,0.58 | ✓ | ✓ | 掠射光泽颜色 |
 | `SheenPower` | 3.5 | ✓ | ✓ | 光泽出现角度 |
 | `SheenStrength` | 0.2 | ✓ | ✓ | 光泽强度 |
@@ -353,6 +361,55 @@ return half4(lerp(bgFinal, col, alpha), 1.0);
 原因：KK 原版服装 shader 本身就有 `_SrcBlend`/`_DstBlend`/`_ZWrite` 这些同名属性。MaterialEditor 切换 shader 时只按 manifest 的 `DefaultValue` 覆盖，不会重置其余属性，材质会保留原版的值（服装多为 `One / Zero / ZWrite=1` 的不透明设置）。那样 alpha 再低也会被直接覆盖成不透明，表现为「该透明的地方一片白」。
 
 同理 `_ZWrite` → `_ZWriteMode`、`_Cull` → `_CullMode` 也改了名，避免吃到原版残留值。`_Color`、`_MainTex`、`_BumpMap`、`_OcclusionMap` 则是有意沿用原属性名，好让你换 shader 时保留原来的颜色和贴图。
+
+## 参数对照：其他丝袜 shader 的面板
+
+参考面板（亮带与反射 / 颜色与透明度两页）里的项，对应到本 shader 的关系如下。标「新增」的是 1.7.0 为补齐这些项才加的；其余本来就有，只是名字不同。
+
+| 参考面板 | 本 shader | 换算 / 说明 |
+|---|---|---|
+| 纵向亮带强度 2.65 | `Anisotropy` + `SheenStrength` + `StreakStrength` | 没有单一对应项。本 shader 把它拆成三层：纤维各向异性、掠射 sheen、织物纹路，各管一段 |
+| 环境反射 0.28 | `EnvReflection`（新增） | 可直接照抄；KK 场景 SH 偏弱时可给到 0.4 |
+| 亮面强度 0 | `MatCapStrength` | 0 = 关闭，语义一致 |
+| 直射高光总强度 1 | `SpecIntensity`（新增） | 1 = 不改变 |
+| 亮带粗糙度 0.79 | `Smoothness` 0.21 | 他们是粗糙度、我们是平滑度，`Smoothness = 1 - 粗糙度` |
+| 亮高光粗糙度 0.5 | `SharpSmoothness` 0.5 | 同为粗糙度、同量纲，直接照抄 |
+| 细高光占比 0.29 | `SharpRatio`（新增） | 把宽亮带按比例换成更锐的高光芯 |
+| 纤维各向异性 0.85 | `Anisotropy` 0.85 | 直接照抄 |
+| 纤维旋转角度 0° | `AnisoRotate` 0（新增） | 直接照抄 |
+| 原生反射基准 0.035 | `Reflectivity` 0.035（新增） | 直接照抄 |
+| 原生反射平滑度 0.32 | `Smoothness` 0.68 | 同样是「1 - 粗糙度」 |
+| 整条丝袜覆盖感 0.44 | `Solidness` 0.44 | 语义接近：把厚度结果往不透明拉 |
+| 覆盖与暗边总量 1 | `EdgeDarken` 1 | 1 = 边缘完全压暗 |
+| 暗边增厚强度 1 | `ThicknessGain` 1 | 掠射角额外增加的厚度 |
+| 暗边过渡曲线 2 | `EdgePower` 2（新增） | 曲线指数，2 会把暗边收进轮廓 |
+| 边缘最大厚度 16 | `Density` 6 ~ 8 / `MaxOpacity` | 量纲不同（他们是吸收系数原始值，我们是归一化值），要等效浓黑就把 `Density` 提到 6 ~ 8 |
+| 正面基础不透明度 0.85 | `MaxOpacity` 0.85 + `ThicknessBase` ≤ 0.35 | 正面不透由这两项共同决定 |
+| 基础透明度曲线 0.3 | `Density` 与 `EdgePower` 组合 | 没有一一对应项，用这两项逼近 |
+| 黑色底袜比例 0 | `Color` 的 RGB | 要压黑把 `Color` 调到 0.1 ~ 0.2，A 保持 1 |
+| 贴图颜色亮度 1.5 | `TexBrightness` 1.5（新增） | 直接照抄，只乘 RGB |
+| 压制材质自发光 1 | 无需 | 本 shader 不读取也不输出 emission，切过来就没有自发光 |
+
+照那张面板调一套等价起点（黑丝、贴图偏暗）：
+
+```
+Color           0.10, 0.105, 0.12
+TexBrightness   1.5
+Solidness       0.44
+EdgeDarken      1.0
+EdgePower       2.0
+ThicknessGain   1.0
+MaxOpacity      0.85
+Density         6.0
+Smoothness      0.21
+SharpSmoothness 0.5
+SharpRatio      0.29
+SpecIntensity   1.0
+Reflectivity    0.035
+EnvReflection   0.28
+Anisotropy      0.85
+AnisoRotate     0
+```
 
 ## 已知限制
 

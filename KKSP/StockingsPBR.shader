@@ -14,6 +14,7 @@ Shader "StockingsPBR"
     {
         _MainTex ("Albedo (RGB) Alpha (A)", 2D) = "gray" {}
         _Color ("Tint", Color) = (1, 1, 1, 1)
+        _TexBrightness ("Texture Brightness", Range(0, 3)) = 1
         _BumpMap ("Bump (Normal)", 2D) = "bump" {}
         _BumpScale ("Bump Scale", Float) = 1
         _NormalMap ("Normal Map (Detail)", 2D) = "bump" {}
@@ -44,13 +45,20 @@ Shader "StockingsPBR"
         _OpacityBias ("Extra Opacity", Range(0, 1)) = 0.05
         _MaxOpacity ("Max Opacity", Range(0, 1)) = 0.95
         _EdgeDarken ("Edge Darkening", Range(0, 1)) = 0.4
+        _EdgePower ("Edge Falloff Curve", Range(0.3, 6)) = 1
 
-        _Smoothness ("Smoothness", Range(0, 1)) = 0.62
+        _Smoothness ("Smoothness (broad)", Range(0, 1)) = 0.62
+        _SharpSmoothness ("Smoothness (sharp)", Range(0, 1)) = 0.5
+        _SharpRatio ("Sharp Highlight Ratio", Range(0, 1)) = 0
+        _SpecIntensity ("Direct Specular Total", Range(0, 3)) = 1
         _Metallic ("Metallic", Range(0, 1)) = 0
         _SpecTint ("Specular Tint", Color) = (0.45, 0.45, 0.5, 1)
+        _Reflectivity ("Reflection Base (F0)", Range(0, 0.2)) = 0.035
+        _EnvReflection ("Environment Reflection", Range(0, 2)) = 0
         _Anisotropy ("Anisotropy", Range(0, 2)) = 0.4
         _AnisoPower ("Aniso Power", Range(1, 200)) = 40
         _AnisoDir ("Aniso Direction (0=U 1=V)", Range(0, 1)) = 0.2
+        _AnisoRotate ("Fiber Rotate (deg)", Range(0, 360)) = 0
         _SheenColor ("Sheen Color", Color) = (0.5, 0.51, 0.58, 1)
         _SheenPower ("Sheen Power", Range(1, 8)) = 3.5
         _SheenStrength ("Sheen Strength", Range(0, 2)) = 0.2
@@ -134,6 +142,8 @@ Shader "StockingsPBR"
         half _OpacityBias;
         half _MaxOpacity;
         half _EdgeDarken;
+        half _EdgePower;
+        half _TexBrightness;
         half _Alpha;
         half _TexAlpha;
         half _ColorAlpha;
@@ -142,10 +152,16 @@ Shader "StockingsPBR"
         half4 _BackdropTint;
         sampler2D _Backdrop;
         half _Smoothness;
+        half _SharpSmoothness;
+        half _SharpRatio;
+        half _SpecIntensity;
         half _Metallic;
+        half _Reflectivity;
+        half _EnvReflection;
         half _Anisotropy;
         half _AnisoPower;
         half _AnisoDir;
+        half _AnisoRotate;
         half _StreakEnable;
         half _StreakStrength;
         half _StreakCut;
@@ -297,6 +313,7 @@ Shader "StockingsPBR"
         {
             half4 albedoTex = tex2D(_MainTex, i.uv.xy);
             half4 c = albedoTex * _Color;
+            c.rgb *= _TexBrightness;
 
             // 各贴图用原始 UV 加自己的 ST, 面板上的偏移/比例才会生效
             float2 uvRaw = i.uv.zw;
@@ -325,7 +342,8 @@ Shader "StockingsPBR"
 
             // ---- 厚度 / 吸收 ----
             half cosv = max(NdotV, _GrazingClamp);
-            half grazing = saturate((1.0 - cosv) * _ThicknessGain);
+            // Edge Falloff Curve = 1 时与旧版一致, 越大暗边越集中在轮廓
+            half grazing = saturate(pow(1.0 - cosv, _EdgePower) * _ThicknessGain);
             half thickness = _ThicknessBase + grazing;
 
             half transmittance = exp(-_Density * thickness);
@@ -357,12 +375,23 @@ Shader "StockingsPBR"
 
             // ---- 镜面 ----
             half roughness = max(1.0 - _Smoothness, 0.08);
-            half3 F0 = lerp(half3(0.04, 0.04, 0.04), albedo, _Metallic) * _SpecTint.rgb;
+            half3 F0 = lerp(half3(_Reflectivity, _Reflectivity, _Reflectivity), albedo, _Metallic) * _SpecTint.rgb;
             half3 spec = SpecularGGX(N, V, L, F0, roughness);
+            // 细高光: 第二层更窄的 GGX, 用占比与宽高光混合
+            if (_SharpRatio > 0.001)
+            {
+                half sharpRoughness = max(1.0 - _SharpSmoothness, 0.04);
+                half3 specSharp = SpecularGGX(N, V, L, F0, sharpRoughness);
+                spec = lerp(spec, specSharp, _SharpRatio);
+            }
+            spec *= _SpecIntensity;
 
             // ---- 各向异性: 编织纤维的横向光泽 ----
             half3 T = normalize(lerp(i.wT, i.wB, _AnisoDir));
             T = normalize(T - N * dot(N, T)); // 相对扰动后的法线做正交化
+            // 纤维旋转: 绕法线转动切线, 0 度时与旧版一致
+            half anisoRad = _AnisoRotate * 0.0174532925;
+            T = normalize(T * cos(anisoRad) + cross(N, T) * sin(anisoRad));
             half nMask = lerp(1.0, tex2D(_AnisoMask, uvNMask).r, _AnisoMaskStrength);
             half aniso = AnisoSpec(T, V, L, _AnisoPower) * _Anisotropy * nMask;
 
@@ -384,13 +413,23 @@ Shader "StockingsPBR"
             half3 sh = max(ShadeSH9(half4(N, 1.0)), half3(0, 0, 0));
             half3 ambient = (_AmbientColor.rgb + sh * _AmbientBoost) * albedo * occ;
 
+            // ---- 环境反射: 用光照探针的 SH 近似镜面方向的环境色 ----
+            half3 envCol = half3(0.0, 0.0, 0.0);
+            if (_EnvReflection > 0.001)
+            {
+                half3 Rf = reflect(-V, N);
+                half3 shR = max(ShadeSH9(half4(Rf, 1.0)), half3(0, 0, 0));
+                half fres = pow(1.0 - NdotV, 5.0);
+                envCol = shR * _EnvReflection * lerp(F0 * 2.0, half3(1.0, 1.0, 1.0), fres) * occ;
+            }
+
             // ---- MatCap: 用视图空间法线采样材质球 ----
             half3 vN = mul((float3x3)UNITY_MATRIX_V, N);
             half2 uvMatCap = (vN.xy * 0.5 + 0.5 - 0.5) / max(_MatCapSize, 0.001) + 0.5;
             half mcMask = tex2D(_MatCapMask, uvMCMask).r;
             half3 matCap = tex2D(_MatCap, uvMatCap).rgb * mcMask * _MatCapStrength;
 
-            outColor = ambient + direct + sheenCol + matCap;
+            outColor = ambient + direct + sheenCol + matCap + envCol;
         }
 
         half4 fragBase(v2f i) : SV_Target

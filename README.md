@@ -40,4 +40,6 @@ KKSP_KKS/   Koikatsu Sunshine 版（Unity 2019.4.9f1 打包）
 
 ## 版本
 
+`1.7.0` — 补齐常见丝袜 shader 面板缺的参数：`SharpSmoothness` / `SharpRatio`（双套高光）、`SpecIntensity`、`Reflectivity`（F0）、`EnvReflection`（SH 环境反射，掠射菲涅尔增强）、`AnisoRotate`（纤维旋转角度）、`EdgePower`（暗边过渡曲线）、`TexBrightness`（贴图颜色亮度）。
+
 `1.6.0` — 拉丝改为双向明暗纹路（`StreakEnable` / `StreakDensity` / `StreakSoftness` / `StreakStrength` / `StreakCut` 等），高光带里呈现横向织纹，不再叠加白色亮线。
