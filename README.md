@@ -13,6 +13,7 @@
 ```
 KKSP/       Koikatsu 版（Unity 5.6.2f1 打包）
   README.md           完整文档：原理 / 参数 / 推荐值 / 已知限制
+  参考面板对照.md     其他丝袜 shader 面板的读数、换算与等价配方
   UnityProject/       打包工程
   zipmod/             manifest.xml + abdata/chara
 KKSP_KKS/   Koikatsu Sunshine 版（Unity 2019.4.9f1 打包）

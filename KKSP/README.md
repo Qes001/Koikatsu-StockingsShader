@@ -46,6 +46,7 @@ KKSP/
   StockingsPBR.shader            完整 PBR 版
   StockingsFlat.shader           低光照依赖版
   README.md
+  参考面板对照.md                其他丝袜 shader 面板的原始读数 / 换算 / 等价配方
   UnityProject/                  打包工程（Unity 5.6.2f1）
   out/stockingspbr.unity3d       构建产物（两个 shader 同一个 bundle）
   zipmod/                        manifest.xml + abdata/chara
@@ -362,54 +363,15 @@ return half4(lerp(bgFinal, col, alpha), 1.0);
 
 同理 `_ZWrite` → `_ZWriteMode`、`_Cull` → `_CullMode` 也改了名，避免吃到原版残留值。`_Color`、`_MainTex`、`_BumpMap`、`_OcclusionMap` 则是有意沿用原属性名，好让你换 shader 时保留原来的颜色和贴图。
 
-## 参数对照：其他丝袜 shader 的面板
+## 其他丝袜 shader 的面板对照
 
-参考面板（亮带与反射 / 颜色与透明度两页）里的项，对应到本 shader 的关系如下。标「新增」的是 1.7.0 为补齐这些项才加的；其余本来就有，只是名字不同。
+参考面板（`亮带与反射` / `颜色与透明度` 两页）的原始读数、与本 shader 的逐项换算、1.7.0 新增 8 项的详解，以及照那张面板调出的黑丝 / 白丝等价配方，都整理在同目录的 **[参考面板对照.md](参考面板对照.md)**。
 
-| 参考面板 | 本 shader | 换算 / 说明 |
-|---|---|---|
-| 纵向亮带强度 2.65 | `Anisotropy` + `SheenStrength` + `StreakStrength` | 没有单一对应项。本 shader 把它拆成三层：纤维各向异性、掠射 sheen、织物纹路，各管一段 |
-| 环境反射 0.28 | `EnvReflection`（新增） | 可直接照抄；KK 场景 SH 偏弱时可给到 0.4 |
-| 亮面强度 0 | `MatCapStrength` | 0 = 关闭，语义一致 |
-| 直射高光总强度 1 | `SpecIntensity`（新增） | 1 = 不改变 |
-| 亮带粗糙度 0.79 | `Smoothness` 0.21 | 他们是粗糙度、我们是平滑度，`Smoothness = 1 - 粗糙度` |
-| 亮高光粗糙度 0.5 | `SharpSmoothness` 0.5 | 同为粗糙度、同量纲，直接照抄 |
-| 细高光占比 0.29 | `SharpRatio`（新增） | 把宽亮带按比例换成更锐的高光芯 |
-| 纤维各向异性 0.85 | `Anisotropy` 0.85 | 直接照抄 |
-| 纤维旋转角度 0° | `AnisoRotate` 0（新增） | 直接照抄 |
-| 原生反射基准 0.035 | `Reflectivity` 0.035（新增） | 直接照抄 |
-| 原生反射平滑度 0.32 | `Smoothness` 0.68 | 同样是「1 - 粗糙度」 |
-| 整条丝袜覆盖感 0.44 | `Solidness` 0.44 | 语义接近：把厚度结果往不透明拉 |
-| 覆盖与暗边总量 1 | `EdgeDarken` 1 | 1 = 边缘完全压暗 |
-| 暗边增厚强度 1 | `ThicknessGain` 1 | 掠射角额外增加的厚度 |
-| 暗边过渡曲线 2 | `EdgePower` 2（新增） | 曲线指数，2 会把暗边收进轮廓 |
-| 边缘最大厚度 16 | `Density` 6 ~ 8 / `MaxOpacity` | 量纲不同（他们是吸收系数原始值，我们是归一化值），要等效浓黑就把 `Density` 提到 6 ~ 8 |
-| 正面基础不透明度 0.85 | `MaxOpacity` 0.85 + `ThicknessBase` ≤ 0.35 | 正面不透由这两项共同决定 |
-| 基础透明度曲线 0.3 | `Density` 与 `EdgePower` 组合 | 没有一一对应项，用这两项逼近 |
-| 黑色底袜比例 0 | `Color` 的 RGB | 要压黑把 `Color` 调到 0.1 ~ 0.2，A 保持 1 |
-| 贴图颜色亮度 1.5 | `TexBrightness` 1.5（新增） | 直接照抄，只乘 RGB |
-| 压制材质自发光 1 | 无需 | 本 shader 不读取也不输出 emission，切过来就没有自发光 |
+速记三条换算：
 
-照那张面板调一套等价起点（黑丝、贴图偏暗）：
-
-```
-Color           0.10, 0.105, 0.12
-TexBrightness   1.5
-Solidness       0.44
-EdgeDarken      1.0
-EdgePower       2.0
-ThicknessGain   1.0
-MaxOpacity      0.85
-Density         6.0
-Smoothness      0.21
-SharpSmoothness 0.5
-SharpRatio      0.29
-SpecIntensity   1.0
-Reflectivity    0.035
-EnvReflection   0.28
-Anisotropy      0.85
-AnisoRotate     0
-```
+- 粗糙度 ⇄ 平滑度：`Smoothness = 1 - 粗糙度`（亮带粗糙度 0.79 → `Smoothness` 0.21）
+- 边缘最大厚度 0~16 是原始吸收系数，对应我们的 `Density` 6 ~ 8
+- 「压制材质自发光」不用管：本 shader 不输出 emission
 
 ## 已知限制
 
