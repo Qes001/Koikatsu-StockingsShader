@@ -15,6 +15,10 @@ Shader "StockingsPBR"
         _MainTex ("Albedo (RGB) Alpha (A)", 2D) = "gray" {}
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _TexBrightness ("Texture Brightness", Range(0, 3)) = 1
+        // 空白区域剔除: 贴图上没有内容的像素直接丢弃, 露出下面的皮肤, 不受任何光照/颜色/亮度参数影响
+        _CutTexAlpha ("Cut Blank: Alpha Below (0=off)", Range(0, 1)) = 0.02
+        _CutTexLumaLow ("Cut Blank: Luma Below (0=off)", Range(0, 1)) = 0
+        _CutTexLumaHigh ("Cut Blank: Luma Above (1=off)", Range(0, 1)) = 1
         _BumpMap ("Bump (Normal)", 2D) = "bump" {}
         _BumpScale ("Bump Scale", Float) = 1
         _NormalMap ("Normal Map (Detail)", 2D) = "bump" {}
@@ -148,6 +152,9 @@ Shader "StockingsPBR"
         half _EdgeDarken;
         half _EdgePower;
         half _TexBrightness;
+        half _CutTexAlpha;
+        half _CutTexLumaLow;
+        half _CutTexLumaHigh;
         half _Alpha;
         half _TexAlpha;
         half _ColorAlpha;
@@ -322,9 +329,21 @@ Shader "StockingsPBR"
             return frac(52.9829189 * frac(dot(pos, float2(0.06711056, 0.00583715))));
         }
 
+        // 空白区域判定: 贴图上没有内容的像素 (alpha 太低 / 亮度太低 = 黑底空白 / 亮度太高 = 白底空白)
+        // 直接丢弃像素, 该处等同于「没有这部分建模」: 完全透出下面的皮肤/背景,
+        // 也不再参与任何光照、颜色、亮度、描边参数
+        void ClipBlankTexel(half4 texel)
+        {
+            half luma = dot(texel.rgb, half3(0.299, 0.587, 0.114));
+            // 三个判据取最小值: 任一低于 0 即丢弃; 阈值设为关闭值时该项恒 >= 0
+            clip(min(min(texel.a - _CutTexAlpha, luma - _CutTexLumaLow), _CutTexLumaHigh - luma));
+        }
+
         void ComputeSocks(v2f i, half3 L, half3 lightColor, half atten, out half3 outColor, out half alpha)
         {
             half4 albedoTex = tex2D(_MainTex, i.uv.xy);
+            // 空白区域在最前面剔除, 后面的光照/颜色/亮度参数对它没有任何作用
+            ClipBlankTexel(albedoTex);
             half4 c = albedoTex * _Color;
             c.rgb *= _TexBrightness;
 
@@ -501,18 +520,29 @@ Shader "StockingsPBR"
             #pragma fragment fragOutline
             #pragma target 3.0
 
-            float4 vertOutline(appdata v) : SV_POSITION
+            struct v2fOutline
             {
+                float4 pos : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            v2fOutline vertOutline(appdata v)
+            {
+                v2fOutline o;
                 float3 wN = UnityObjectToWorldNormal(v.normal);
                 float4 wpos = mul(unity_ObjectToWorld, v.vertex);
                 wpos.xyz += normalize(wN) * _LineWidth;
-                return mul(UNITY_MATRIX_VP, float4(wpos.xyz, 1.0));
+                o.pos = mul(UNITY_MATRIX_VP, float4(wpos.xyz, 1.0));
+                o.uv = TRANSFORM_TEX(v.texcoord, _MainTex);
+                return o;
             }
 
-            half4 fragOutline() : SV_Target
+            half4 fragOutline(v2fOutline i) : SV_Target
             {
                 if (_LineWidth < 0.00001)
                     discard;
+                // 空白区域同样不出描边, 否则镂空处会留一圈线框
+                ClipBlankTexel(tex2D(_MainTex, i.uv));
                 return _LineColor;
             }
             ENDCG

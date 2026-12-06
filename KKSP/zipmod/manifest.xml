@@ -2,7 +2,7 @@
 <manifest schema-ver="1">
 	<guid>com.dowond.kkisp.stockingspbr</guid>
 	<name>Stockings PBR Shader</name>
-	<version>1.9.0</version>
+	<version>1.10.0</version>
 	<author>Dowond</author>
 	<description>PBR semi-transparent stockings shader: StockingsPBR (fully lit) + StockingsFlat (light-independent)</description>
 	<website></website>
@@ -14,6 +14,9 @@
 			<Property Name="MainTex" Type="Texture" Category="1 贴图" />
 			<Property Name="Color" Type="Color" Category="1 贴图" />
 			<Property Name="TexBrightness" Type="Float" Range="0,3" DefaultValue="1" Category="1 贴图" />
+			<Property Name="CutTexAlpha" Type="Float" Range="0,1" DefaultValue="0.02" Category="1 贴图" />
+			<Property Name="CutTexLumaLow" Type="Float" Range="0,1" DefaultValue="0" Category="1 贴图" />
+			<Property Name="CutTexLumaHigh" Type="Float" Range="0,1" DefaultValue="1" Category="1 贴图" />
 			<Property Name="BumpMap" Type="Texture" Category="1 贴图" />
 			<Property Name="BumpScale" Type="Float" Range="0,4" DefaultValue="1" Category="1 贴图" />
 			<Property Name="NormalMap" Type="Texture" Category="1 贴图" />

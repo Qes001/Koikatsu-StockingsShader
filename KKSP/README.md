@@ -108,6 +108,22 @@ KKSP/
 
 想让这些材质在暗场景里不发黑，再加 `Brightness 0.2 ~ 0.3`；站在阴影里整片发黑则把 `ShadowStrength` 降到 0.4。
 
+#### 空白区域剔除（1.10.0，仅 `StockingsPBR`）
+
+`MainTex` 上没有被图案覆盖的区域（贴图空白、镂空、没画东西的地方）可以按像素直接丢弃：该处完全不产生像素，露出下面的皮肤，**同时不参与任何光照、颜色、亮度、描边参数**（`Brightness`、`DiffuseIntensity`、`Color`、`SpecIntensity`、`BackdropStrength` 全部无效），效果等同于「这块面根本没有建模」。
+
+三个判据各自独立，任一命中即丢弃，都在「贴图」分类里：
+
+| 参数 | 默认 | 判据 | 用在什么情况 |
+|---|---|---|---|
+| `CutTexAlpha` | 0.02 | 贴图 alpha **低于**此值 → 丢弃 | 空白区是**透明**的（PNG 带 alpha）。默认值只吃掉近乎全透明的像素，不影响蕾丝的半透明边缘 |
+| `CutTexLumaLow` | 0（关） | 贴图亮度 **低于**此值 → 丢弃 | 空白区被填成**纯黑**、alpha 却是 1 |
+| `CutTexLumaHigh` | 1（关） | 贴图亮度 **高于**此值 → 丢弃 | 空白区被填成**纯白**、alpha 却是 1。白色丝袜要小心，比如设 0.95 会把 0.95 以上的白布也一起剔掉 |
+
+关闭方式：`CutTexAlpha = 0`、`CutTexLumaLow = 0`、`CutTexLumaHigh = 1`，此时三个判据都不会触发，行为和 1.9.0 完全一致。
+
+判据只看 `MainTex` 的像素，shader 没法区分「空白」和「本来就是纯白 / 纯黑的布料」，所以默认只开 alpha 判据。需要精确控制时用 `AlphaMask`（R 通道黑 = 完全透明）手涂遮罩更可靠；`MainTex` 为空时取的是 shader 默认中性灰（0.5），不会被这三个判据误杀。
+
 ## 参数
 
 ### 贴图
@@ -117,6 +133,9 @@ KKSP/
 | `MainTex` | white | RGB 本体颜色/图案，A 作为镂空透明度 |
 | `Color` | 1,1,1,1 | 整体色调乘数。贴图已带颜色时保持白色 |
 | `TexBrightness` | 1 | **贴图颜色亮度**，只乘 `MainTex` 的 RGB（不动 alpha）。贴图偏暗又不想动 `Color` 的 A 通道时用它 |
+| `CutTexAlpha` | 0.02 | **空白剔除**：贴图 alpha 低于此值直接丢弃像素，见上文「空白区域剔除」 |
+| `CutTexLumaLow` | 0 | 空白剔除：贴图亮度低于此值丢弃（黑底空白），0 = 关 |
+| `CutTexLumaHigh` | 1 | 空白剔除：贴图亮度高于此值丢弃（白底空白），1 = 关 |
 | `BumpMap` | bump | 编织法线贴图，质感的一半来自这里 |
 | `BumpScale` | 1 | 法线强度，建议 0.5 ~ 1.5 |
 | `NormalMap` | bump | 细节法线，叠加在 `BumpMap` 之上（whiteout blend），面板显示“法线贴图” |

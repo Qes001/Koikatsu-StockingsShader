@@ -41,6 +41,8 @@ KKSP_KKS/   Koikatsu Sunshine 版（Unity 2019.4.9f1 打包）
 
 ## 版本
 
+`1.10.0` — `StockingsPBR` 新增空白区域剔除（`CutTexAlpha` / `CutTexLumaLow` / `CutTexLumaHigh`）：贴图上没有内容的像素直接丢弃，露出下面的皮肤，且不受任何光照与颜色参数影响；描边也不会出现在空白处。
+
 `1.9.0` — `BackdropTint` 改为归一化（白色 tint 不再把透出的皮肤乘成纯白），新增 `BackdropBrightness`（透出皮肤亮度）与 `DiffuseIntensity`（漫反射总量，压 KK 主光过曝）。
 
 `1.8.0` — 新增 `Brightness`（暗环境提亮，与光照无关的补光）与 `ShadowStrength`（阴影强度，0 = 忽略阴影）；修正 `Solidness` 内置默认值 0.9 → 0.35，解决无贴图材质显示成不透明白的问题。
