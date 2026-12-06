@@ -2,7 +2,7 @@
 <manifest schema-ver="1">
 	<guid>com.dowond.kkisp.stockingspbr</guid>
 	<name>Stockings PBR Shader</name>
-	<version>1.7.0</version>
+	<version>1.8.0</version>
 	<author>Dowond</author>
 	<description>PBR semi-transparent stockings shader: StockingsPBR (fully lit) + StockingsFlat (light-independent)</description>
 	<website></website>
@@ -52,6 +52,8 @@
 			<Property Name="SheenStrength" Type="Float" Range="0,2" DefaultValue="0.2" Category="3 着色" />
 			<Property Name="AmbientColor" Type="Color" DefaultValue="0.06,0.065,0.085,1" Category="3 着色" />
 			<Property Name="AmbientBoost" Type="Float" Range="0,3" DefaultValue="1" Category="3 着色" />
+			<Property Name="Brightness" Type="Float" Range="0,3" DefaultValue="0" Category="3 着色" />
+			<Property Name="ShadowStrength" Type="Float" Range="0,1" DefaultValue="1" Category="3 着色" />
 			<Property Name="SharpSmoothness" Type="Float" Range="0,1" DefaultValue="0.5" Category="3 着色" />
 			<Property Name="SharpRatio" Type="Float" Range="0,1" DefaultValue="0" Category="3 着色" />
 			<Property Name="SpecIntensity" Type="Float" Range="0,3" DefaultValue="1" Category="3 着色" />
@@ -115,6 +117,7 @@
 			<Property Name="SpecIntensity" Type="Float" Range="0,3" DefaultValue="1" Category="3 着色" />
 			<Property Name="EnvReflection" Type="Float" Range="0,2" DefaultValue="0" Category="3 着色" />
 			<Property Name="AmbientColor" Type="Color" DefaultValue="0.55,0.55,0.58,1" Category="3 着色" />
+			<Property Name="Brightness" Type="Float" Range="0,3" DefaultValue="0" Category="3 着色" />
 			<Property Name="SpecTint" Type="Color" DefaultValue="0.45,0.45,0.5,1" Category="3 着色" />
 			<Property Name="Anisotropy" Type="Float" Range="0,2" DefaultValue="0.4" Category="3 着色" />
 			<Property Name="AnisoPower" Type="Float" Range="1,200" DefaultValue="40" Category="3 着色" />

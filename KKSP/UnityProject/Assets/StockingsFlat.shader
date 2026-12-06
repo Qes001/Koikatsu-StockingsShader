@@ -32,7 +32,7 @@ Shader "StockingsFlat"
         _BackdropTint ("Skin Tone Replace", Color) = (0.5, 0.5, 0.55, 1)
         _TexAlpha ("Use Texture Alpha", Range(0, 1)) = 1
         _ColorAlpha ("Use Color Alpha", Range(0, 1)) = 1
-        _Solidness ("Solidness", Range(0, 1)) = 0.9
+        _Solidness ("Solidness", Range(0, 1)) = 0.35
 
         _ThicknessBase ("Thickness (facing)", Range(0, 1)) = 0.35
         _ThicknessGain ("Thickness (grazing gain)", Range(0, 4)) = 0.8
@@ -45,6 +45,7 @@ Shader "StockingsFlat"
 
         _LightInfluence ("Light Influence", Range(0, 1)) = 0.35
         _AmbientColor ("Ambient / Base Brightness", Color) = (0.55, 0.55, 0.58, 1)
+        _Brightness ("Dark Boost (light-independent)", Range(0, 3)) = 0
         _SpecTint ("Specular Tint", Color) = (0.45, 0.45, 0.5, 1)
         _SpecIntensity ("Direct Specular Total", Range(0, 3)) = 1
         _EnvReflection ("Environment Reflection", Range(0, 2)) = 0
@@ -137,6 +138,7 @@ Shader "StockingsFlat"
         half _EdgePower;
         half _TexBrightness;
         half _LightInfluence;
+        half _Brightness;
         half _Anisotropy;
         half _AnisoPower;
         half _AnisoDir;
@@ -357,7 +359,10 @@ Shader "StockingsFlat"
                 envCol = shR * _EnvReflection * lerp(_SpecTint.rgb * 0.6, half3(1.0, 1.0, 1.0), fres);
             }
 
-            half3 col = ambient + direct + anisoCol + sheenCol + matCap + envCol;
+            // ---- 暗环境提亮: 与光照无关的补光 ---
+            half3 boost = albedo * _Brightness;
+
+            half3 col = ambient + direct + anisoCol + sheenCol + matCap + envCol + boost;
 
             if (_Dither > 0.5)
             {

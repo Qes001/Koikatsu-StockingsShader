@@ -36,7 +36,7 @@ Shader "StockingsPBR"
         _BackdropTint ("Skin Tone Replace", Color) = (0.5, 0.5, 0.55, 1)
         _TexAlpha ("Use Texture Alpha", Range(0, 1)) = 1
         _ColorAlpha ("Use Color Alpha", Range(0, 1)) = 1
-        _Solidness ("Solidness", Range(0, 1)) = 0.9
+        _Solidness ("Solidness", Range(0, 1)) = 0.35
 
         _ThicknessBase ("Thickness (facing)", Range(0, 1)) = 0.35
         _ThicknessGain ("Thickness (grazing gain)", Range(0, 4)) = 0.8
@@ -64,6 +64,8 @@ Shader "StockingsPBR"
         _SheenStrength ("Sheen Strength", Range(0, 2)) = 0.2
         _AmbientColor ("Ambient Color", Color) = (0.06, 0.065, 0.085, 1)
         _AmbientBoost ("SH Boost", Range(0, 3)) = 1
+        _Brightness ("Dark Boost (light-independent)", Range(0, 3)) = 0
+        _ShadowStrength ("Shadow Strength", Range(0, 1)) = 1
 
         _StreakEnable ("Streak Enable", Range(0, 1)) = 0
         _StreakMask ("Streak Mask (R)", 2D) = "white" {}
@@ -175,6 +177,8 @@ Shader "StockingsPBR"
         half _SheenPower;
         half _SheenStrength;
         half _AmbientBoost;
+        half _Brightness;
+        half _ShadowStrength;
         half _Dither;
         half _LineWidth;
 
@@ -429,13 +433,18 @@ Shader "StockingsPBR"
             half mcMask = tex2D(_MatCapMask, uvMCMask).r;
             half3 matCap = tex2D(_MatCap, uvMatCap).rgb * mcMask * _MatCapStrength;
 
-            outColor = ambient + direct + sheenCol + matCap + envCol;
+            // ---- 暗环境提亮: 与光照无关的补光, 暗处也能看清面料 ---
+            half3 boost = albedo * _Brightness * occ;
+
+            outColor = ambient + direct + sheenCol + matCap + envCol + boost;
         }
 
         half4 fragBase(v2f i) : SV_Target
         {
             half3 L = normalize(UnityWorldSpaceLightDir(i.wP));
             UNITY_LIGHT_ATTENUATION(atten, i, i.wP);
+            // Shadow Strength: 0 = 完全忽略阴影, 1 = 正常受影
+            atten = lerp(1.0, atten, saturate(_ShadowStrength));
 
             half3 col;
             half a;
@@ -454,6 +463,8 @@ Shader "StockingsPBR"
         {
             half3 L = normalize(UnityWorldSpaceLightDir(i.wP));
             UNITY_LIGHT_ATTENUATION(atten, i, i.wP);
+            // Shadow Strength: 0 = 完全忽略阴影, 1 = 正常受影
+            atten = lerp(1.0, atten, saturate(_ShadowStrength));
 
             half3 col;
             half a;
