@@ -1,0 +1,43 @@
+# Koikatsu Stockings Shader
+
+半透明丝袜 / 蕾丝着色器，用于 Koikatsu 与 Koikatsu Sunshine 的 MaterialEditor。
+两个 shader 共用同一套光学模型（光程推不透明度 + Beer-Lambert 吸收），只有光照处理不同：
+
+| Shader | 用途 |
+|---|---|
+| `StockingsPBR` | 完整 PBR（GGX + 各向异性 + sheen + SH 环境光），正常打光时质感最好 |
+| `StockingsFlat` | 低光照依赖，颜色由贴图与 Ambient 决定，暗场景里的黑色蕾丝不会糊成一团 |
+
+## 目录
+
+```
+KKSP/       Koikatsu 版（Unity 5.6.2f1 打包）
+  README.md           完整文档：原理 / 参数 / 推荐值 / 已知限制
+  UnityProject/       打包工程
+  zipmod/             manifest.xml + abdata/chara
+KKSP_KKS/   Koikatsu Sunshine 版（Unity 2019.4.9f1 打包）
+  UnityProject/
+  zipmod/
+```
+
+两个工程的 shader 源码内容完全一致，只是打包用的 Unity 版本不同。改完 shader 记得同步到另一侧再各自打包。
+
+详细说明见 [KKSP/README.md](KKSP/README.md)，包含：
+
+- 光学模型与参数含义（透明度 / 着色 / 拉丝 / 渲染 / 描边）
+- 黑丝、白丝、拉丝的推荐参数
+- GrabPass 皮肤压制（Skin Influence）的原理与调法
+- 双层网格技巧、已知限制、MaterialEditor 加载机制
+
+## 安装
+
+从 Releases 下载对应的 zipmod：
+
+- Koikatsu → `KKSP_StockingsPBR.zipmod`
+- Koikatsu Sunshine → `KKSP_StockingsPBR_KKS.zipmod`
+
+放进游戏的 `mods` 目录后重启，材质编辑器的 Shader 下拉里会出现 `StockingsPBR` 与 `StockingsFlat`。
+
+## 版本
+
+`1.6.0` — 拉丝改为双向明暗纹路（`StreakEnable` / `StreakDensity` / `StreakSoftness` / `StreakStrength` / `StreakCut` 等），高光带里呈现横向织纹，不再叠加白色亮线。

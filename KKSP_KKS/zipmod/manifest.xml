@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest schema-ver="1">
+	<guid>com.dowond.kkisp.stockingspbr.kks</guid>
+	<name>Stockings PBR Shader (KKS)</name>
+	<version>1.6.0</version>
+	<author>Dowond</author>
+	<description>PBR semi-transparent stockings shader for Koikatsu Sunshine: StockingsPBR (fully lit) + StockingsFlat (light-independent)</description>
+	<website></website>
+	<MaterialEditor>
+
+		<Shader Name="StockingsPBR" AssetBundle="chara/stockingspbr.unity3d">
+
+			<Property Name="MainTex" Type="Texture" Category="1 贴图" />
+			<Property Name="Color" Type="Color" Category="1 贴图" />
+			<Property Name="BumpMap" Type="Texture" Category="1 贴图" />
+			<Property Name="BumpScale" Type="Float" Range="0,4" DefaultValue="1" Category="1 贴图" />
+			<Property Name="NormalMap" Type="Texture" Category="1 贴图" />
+			<Property Name="NormalMapScale" Type="Float" Range="0,4" DefaultValue="1" Category="1 贴图" />
+			<Property Name="OcclusionMap" Type="Texture" Category="1 贴图" />
+			<Property Name="OcclusionStrength" Type="Float" Range="0,1" DefaultValue="1" Category="1 贴图" />
+
+			<Property Name="AlphaMask" Type="Texture" Category="2 透明度" />
+			<Property Name="AlphaMaskStrength" Type="Float" Range="0,1" DefaultValue="1" Category="2 透明度" />
+			<Property Name="Alpha" Type="Float" Range="0,1" DefaultValue="0.9" Category="2 透明度" />
+			<Property Name="TexAlpha" Type="Float" Range="0,1" DefaultValue="1" Category="2 透明度" />
+			<Property Name="ColorAlpha" Type="Float" Range="0,1" DefaultValue="1" Category="2 透明度" />
+			<Property Name="Solidness" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
+			<Property Name="BackdropStrength" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
+			<Property Name="BackdropTint" Type="Color" DefaultValue="0.5,0.5,0.55,1" Category="2 透明度" />
+			<Property Name="ThicknessBase" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
+			<Property Name="ThicknessGain" Type="Float" Range="0,4" DefaultValue="0.8" Category="2 透明度" />
+			<Property Name="Density" Type="Float" Range="0,10" DefaultValue="2.6" Category="2 透明度" />
+			<Property Name="GrazingClamp" Type="Float" Range="0.02,1" DefaultValue="0.12" Category="2 透明度" />
+			<Property Name="OpacityBias" Type="Float" Range="0,1" DefaultValue="0.05" Category="2 透明度" />
+			<Property Name="MaxOpacity" Type="Float" Range="0,1" DefaultValue="0.95" Category="2 透明度" />
+			<Property Name="EdgeDarken" Type="Float" Range="0,1" DefaultValue="0.4" Category="2 透明度" />
+
+			<Property Name="Smoothness" Type="Float" Range="0,1" DefaultValue="0.62" Category="3 着色" />
+			<Property Name="Metallic" Type="Float" Range="0,1" DefaultValue="0" Category="3 着色" />
+			<Property Name="SpecTint" Type="Color" DefaultValue="0.45,0.45,0.5,1" Category="3 着色" />
+			<Property Name="Anisotropy" Type="Float" Range="0,2" DefaultValue="0.4" Category="3 着色" />
+			<Property Name="AnisoPower" Type="Float" Range="1,200" DefaultValue="40" Category="3 着色" />
+			<Property Name="AnisoDir" Type="Float" Range="0,1" DefaultValue="0.2" Category="3 着色" />
+			<Property Name="AnisoMask" Type="Texture" Category="3 着色" />
+			<Property Name="AnisoMaskStrength" Type="Float" Range="0,1" DefaultValue="1" Category="3 着色" />
+			<Property Name="SheenColor" Type="Color" DefaultValue="0.5,0.51,0.58,1" Category="3 着色" />
+			<Property Name="SheenPower" Type="Float" Range="1,8" DefaultValue="3.5" Category="3 着色" />
+			<Property Name="SheenStrength" Type="Float" Range="0,2" DefaultValue="0.2" Category="3 着色" />
+			<Property Name="AmbientColor" Type="Color" DefaultValue="0.06,0.065,0.085,1" Category="3 着色" />
+			<Property Name="AmbientBoost" Type="Float" Range="0,3" DefaultValue="1" Category="3 着色" />
+
+			<Property Name="StreakEnable" Type="Float" Range="0,1" DefaultValue="0" Category="3c 拉丝" />
+			<Property Name="StreakMask" Type="Texture" Category="3c 拉丝" />
+			<Property Name="StreakMaskStrength" Type="Float" Range="0,1" DefaultValue="1" Category="3c 拉丝" />
+			<Property Name="StreakDir" Type="Float" Range="0,1" DefaultValue="0" Category="3c 拉丝" />
+			<Property Name="StreakDensity" Type="Float" Range="0,240" DefaultValue="56" Category="3c 拉丝" />
+			<Property Name="StreakSoftness" Type="Float" Range="0,1" DefaultValue="1" Category="3c 拉丝" />
+			<Property Name="StreakWidth" Type="Float" Range="0.02,1" DefaultValue="0.35" Category="3c 拉丝" />
+			<Property Name="StreakLength" Type="Float" Range="0.02,4" DefaultValue="0.5" Category="3c 拉丝" />
+			<Property Name="StreakVariation" Type="Float" Range="0,1" DefaultValue="0.1" Category="3c 拉丝" />
+			<Property Name="StreakStrength" Type="Float" Range="0,1" DefaultValue="0.18" Category="3c 拉丝" />
+			<Property Name="StreakCut" Type="Float" Range="0,1" DefaultValue="0.5" Category="3c 拉丝" />
+
+			<Property Name="MatCap" Type="Texture" Category="3b 材质球" />
+			<Property Name="MatCapMask" Type="Texture" Category="3b 材质球" />
+			<Property Name="MatCapStrength" Type="Float" Range="0,2" DefaultValue="0" Category="3b 材质球" />
+			<Property Name="MatCapSize" Type="Float" Range="0.1,4" DefaultValue="1" Category="3b 材质球" />
+
+			<Property Name="Dither" Type="Float" Range="0,1" DefaultValue="0" Category="4 渲染" />
+			<Property Name="CullMode" Type="Float" Range="0,2" DefaultValue="2" Category="4 渲染" />
+			<Property Name="ZWriteMode" Type="Float" Range="0,1" DefaultValue="0" Category="4 渲染" />
+
+			<Property Name="LineColor" Type="Color" DefaultValue="0.015,0.015,0.02,1" Category="5 描边" />
+			<Property Name="LineWidth" Type="Float" Range="0,0.2" DefaultValue="0" Category="5 描边" />
+
+		</Shader>
+
+		<Shader Name="StockingsFlat" AssetBundle="chara/stockingspbr.unity3d">
+
+			<Property Name="MainTex" Type="Texture" Category="1 贴图" />
+			<Property Name="Color" Type="Color" Category="1 贴图" />
+			<Property Name="BumpMap" Type="Texture" Category="1 贴图" />
+			<Property Name="BumpScale" Type="Float" Range="0,4" DefaultValue="1" Category="1 贴图" />
+			<Property Name="NormalMap" Type="Texture" Category="1 贴图" />
+			<Property Name="NormalMapScale" Type="Float" Range="0,4" DefaultValue="1" Category="1 贴图" />
+
+			<Property Name="AlphaMask" Type="Texture" Category="2 透明度" />
+			<Property Name="AlphaMaskStrength" Type="Float" Range="0,1" DefaultValue="1" Category="2 透明度" />
+			<Property Name="Alpha" Type="Float" Range="0,1" DefaultValue="0.9" Category="2 透明度" />
+			<Property Name="TexAlpha" Type="Float" Range="0,1" DefaultValue="1" Category="2 透明度" />
+			<Property Name="ColorAlpha" Type="Float" Range="0,1" DefaultValue="1" Category="2 透明度" />
+			<Property Name="Solidness" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
+			<Property Name="BackdropStrength" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
+			<Property Name="BackdropTint" Type="Color" DefaultValue="0.5,0.5,0.55,1" Category="2 透明度" />
+			<Property Name="ThicknessBase" Type="Float" Range="0,1" DefaultValue="0.35" Category="2 透明度" />
+			<Property Name="ThicknessGain" Type="Float" Range="0,4" DefaultValue="0.8" Category="2 透明度" />
+			<Property Name="Density" Type="Float" Range="0,10" DefaultValue="2.6" Category="2 透明度" />
+			<Property Name="GrazingClamp" Type="Float" Range="0.02,1" DefaultValue="0.12" Category="2 透明度" />
+			<Property Name="OpacityBias" Type="Float" Range="0,1" DefaultValue="0.05" Category="2 透明度" />
+			<Property Name="MaxOpacity" Type="Float" Range="0,1" DefaultValue="0.95" Category="2 透明度" />
+			<Property Name="EdgeDarken" Type="Float" Range="0,1" DefaultValue="0.4" Category="2 透明度" />
+
+			<Property Name="LightInfluence" Type="Float" Range="0,1" DefaultValue="0.35" Category="3 着色" />
+			<Property Name="AmbientColor" Type="Color" DefaultValue="0.55,0.55,0.58,1" Category="3 着色" />
+			<Property Name="SpecTint" Type="Color" DefaultValue="0.45,0.45,0.5,1" Category="3 着色" />
+			<Property Name="Anisotropy" Type="Float" Range="0,2" DefaultValue="0.4" Category="3 着色" />
+			<Property Name="AnisoPower" Type="Float" Range="1,200" DefaultValue="40" Category="3 着色" />
+			<Property Name="AnisoDir" Type="Float" Range="0,1" DefaultValue="0.2" Category="3 着色" />
+			<Property Name="AnisoMask" Type="Texture" Category="3 着色" />
+			<Property Name="AnisoMaskStrength" Type="Float" Range="0,1" DefaultValue="1" Category="3 着色" />
+			<Property Name="SheenColor" Type="Color" DefaultValue="0.5,0.51,0.58,1" Category="3 着色" />
+			<Property Name="SheenPower" Type="Float" Range="1,8" DefaultValue="3.5" Category="3 着色" />
+			<Property Name="SheenStrength" Type="Float" Range="0,2" DefaultValue="0.2" Category="3 着色" />
+
+			<Property Name="StreakEnable" Type="Float" Range="0,1" DefaultValue="0" Category="3c 拉丝" />
+			<Property Name="StreakMask" Type="Texture" Category="3c 拉丝" />
+			<Property Name="StreakMaskStrength" Type="Float" Range="0,1" DefaultValue="1" Category="3c 拉丝" />
+			<Property Name="StreakDir" Type="Float" Range="0,1" DefaultValue="0" Category="3c 拉丝" />
+			<Property Name="StreakDensity" Type="Float" Range="0,240" DefaultValue="56" Category="3c 拉丝" />
+			<Property Name="StreakSoftness" Type="Float" Range="0,1" DefaultValue="1" Category="3c 拉丝" />
+			<Property Name="StreakWidth" Type="Float" Range="0.02,1" DefaultValue="0.35" Category="3c 拉丝" />
+			<Property Name="StreakLength" Type="Float" Range="0.02,4" DefaultValue="0.5" Category="3c 拉丝" />
+			<Property Name="StreakVariation" Type="Float" Range="0,1" DefaultValue="0.1" Category="3c 拉丝" />
+			<Property Name="StreakStrength" Type="Float" Range="0,1" DefaultValue="0.18" Category="3c 拉丝" />
+			<Property Name="StreakCut" Type="Float" Range="0,1" DefaultValue="0.5" Category="3c 拉丝" />
+
+			<Property Name="MatCap" Type="Texture" Category="3b 材质球" />
+			<Property Name="MatCapMask" Type="Texture" Category="3b 材质球" />
+			<Property Name="MatCapStrength" Type="Float" Range="0,2" DefaultValue="0" Category="3b 材质球" />
+			<Property Name="MatCapSize" Type="Float" Range="0.1,4" DefaultValue="1" Category="3b 材质球" />
+
+			<Property Name="Dither" Type="Float" Range="0,1" DefaultValue="0" Category="4 渲染" />
+			<Property Name="CullMode" Type="Float" Range="0,2" DefaultValue="2" Category="4 渲染" />
+			<Property Name="ZWriteMode" Type="Float" Range="0,1" DefaultValue="0" Category="4 渲染" />
+
+			<Property Name="LineColor" Type="Color" DefaultValue="0.015,0.015,0.02,1" Category="5 描边" />
+			<Property Name="LineWidth" Type="Float" Range="0,0.2" DefaultValue="0" Category="5 描边" />
+
+		</Shader>
+
+	</MaterialEditor>
+</manifest>
